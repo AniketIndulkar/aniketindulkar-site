@@ -20,6 +20,23 @@
 import katex from 'katex';
 import { defineMdastPlugin } from 'satteri';
 
+// KaTeX emits both a MathML branch (for assistive tech) and an HTML one (what
+// you see), and relies on its stylesheet to hide the first. If that stylesheet
+// does not apply, every equation renders twice: once as native MathML, once as
+// flattened unstyled spans. Pinning the same rules inline makes the page
+// correct on its own, so a missing or stale stylesheet costs typography, not
+// a duplicate of every formula.
+const MATHML_HIDDEN =
+  'position:absolute;clip-path:inset(50%);-webkit-clip-path:inset(50%);' +
+  'width:1px;height:1px;overflow:hidden;padding:0;border:0';
+
+function hideMathml(html) {
+  return html.replaceAll(
+    '<span class="katex-mathml">',
+    `<span class="katex-mathml" style="${MATHML_HIDDEN}">`,
+  );
+}
+
 function render(node, ctx, displayMode) {
   let html;
   try {
@@ -31,6 +48,7 @@ function render(node, ctx, displayMode) {
       // copy-paste get the equation rather than positioned spans.
       output: 'htmlAndMathml',
     });
+    html = hideMathml(html);
   } catch (error) {
     ctx.report({
       message: `KaTeX failed to render: ${error.message}`,
