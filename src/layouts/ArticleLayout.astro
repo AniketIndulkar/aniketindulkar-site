@@ -3,6 +3,10 @@ import type { MarkdownHeading } from 'astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import BaseLayout from './BaseLayout.astro';
+// Math is rendered to KaTeX markup at build time by plugins/satteri-katex.mjs.
+// Imported here, not in global.css, so pages that cannot contain math do not
+// carry the stylesheet.
+import 'katex/dist/katex.min.css';
 
 interface Props {
   title: string;
