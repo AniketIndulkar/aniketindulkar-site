@@ -4,10 +4,15 @@ import type { MarkdownHeading } from 'astro';
 interface Props {
   headings: MarkdownHeading[];
   label?: string;
+  depths?: number[];
 }
 
-const { headings, label = 'In this article' } = Astro.props;
-const visibleHeadings = headings.filter(({ depth }) => depth === 2 || depth === 3);
+const { headings, label = 'In this article', depths = [2, 3] } = Astro.props;
+const visibleHeadings = headings.filter(({ depth }) => depths.includes(depth));
+// The shallowest listed level reads as a group heading; anything deeper is
+// indented under it. This keeps a long handbook scannable without hard-coding
+// which heading level the article happens to use for its parts.
+const topDepth = Math.min(...depths);
 ---
 
 <nav class="table-of-contents" aria-label={label}>
@@ -15,7 +20,12 @@ const visibleHeadings = headings.filter(({ depth }) => depth === 2 || depth === 
   <ol>
     {
       visibleHeadings.map(({ depth, slug, text }) => (
-        <li class:list={{ 'table-of-contents__nested': depth === 3 }}>
+        <li
+          class:list={{
+            'table-of-contents__group': depth === topDepth,
+            'table-of-contents__nested': depth > topDepth,
+          }}
+        >
           <a href={`#${slug}`}>{text}</a>
         </li>
       ))

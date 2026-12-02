@@ -32,6 +32,11 @@ interface Props {
 
 const { post, seriesPosts } = Astro.props;
 const { Content, headings } = await render(post);
+
+// Articles that carry COMPONENT markers get the interactive bundle. The same
+// condition gates plugins/satteri-dsa.mjs, so the markup and the script that
+// enhances it are always enabled together.
+const hasInteractiveComponents = /<!--\s*COMPONENT:/.test(post.body ?? '');
 ---
 
 <ArticleLayout
@@ -43,6 +48,8 @@ const { Content, headings } = await render(post);
   socialImage={post.data.socialImage}
   readingTime={getReadingTime(post.body ?? '')}
   headings={headings}
+  tocDepths={post.data.tocDepths}
+  interactive={hasInteractiveComponents}
   series={post.data.series}
   seriesPosts={seriesPosts}
   currentPostId={post.id}

@@ -1,0 +1,18 @@
+---
+// Progressive enhancement for the Python-for-DSA article components.
+//
+// Every widget is already in the document, rendered at build time by
+// plugins/satteri-dsa.mjs in its documented default state. The module this
+// loads adds no markup; it attaches listeners and re-renders the
+// `data-dsa-slot` regions using the very same view functions the build used, so
+// there is one implementation of each view rather than a server copy and a
+// client copy.
+//
+// Rendered only for articles that carry COMPONENT markers (see
+// src/pages/writing/[slug].astro).
+import '../styles/dsa.css';
+---
+
+<script>
+  import '../scripts/dsa-interactive';
+</script>
