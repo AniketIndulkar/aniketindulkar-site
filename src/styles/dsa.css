@@ -1,0 +1,1877 @@
+/* Python-for-DSA article components.
+ *
+ * Loaded only by articles that carry COMPONENT markers, so none of this reaches
+ * the rest of the site.
+ *
+ * Theming: every rule below reads a `--dsa-*` token and nothing else. The
+ * defaults are derived from the site's own dark tokens, and the
+ * `[data-theme="light"]` block re-points the same tokens at a light set, so the
+ * components follow the page rather than carrying their own palette. The site
+ * is currently dark-only (`color-scheme: dark` in global.css); adding a theme
+ * switch needs no change here.
+ */
+
+:root {
+  --dsa-surface: rgba(12, 19, 30, 0.72);
+  --dsa-surface-raised: rgba(18, 27, 40, 0.92);
+  --dsa-surface-sunken: rgba(7, 11, 18, 0.6);
+  --dsa-border: rgba(178, 196, 218, 0.16);
+  --dsa-border-strong: rgba(178, 196, 218, 0.32);
+  --dsa-text: #d6dee6;
+  --dsa-text-strong: #eef2f5;
+  --dsa-text-muted: #8795a3;
+  --dsa-accent: #6ed9ee;
+  --dsa-accent-soft: rgba(110, 217, 238, 0.14);
+  --dsa-accent-text: #0a1218;
+  --dsa-current: #9187ff;
+  --dsa-current-soft: rgba(145, 135, 255, 0.18);
+  --dsa-positive: #79d49b;
+  --dsa-negative: #f08c8c;
+  --dsa-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --dsa-surface: #f4f6f9;
+  --dsa-surface-raised: #ffffff;
+  --dsa-surface-sunken: #e9edf2;
+  --dsa-border: rgba(31, 48, 69, 0.16);
+  --dsa-border-strong: rgba(31, 48, 69, 0.34);
+  --dsa-text: #27313d;
+  --dsa-text-strong: #0f1620;
+  --dsa-text-muted: #5a6876;
+  --dsa-accent: #10708a;
+  --dsa-accent-soft: rgba(16, 112, 138, 0.1);
+  --dsa-accent-text: #ffffff;
+  --dsa-current: #5b4fd6;
+  --dsa-current-soft: rgba(91, 79, 214, 0.12);
+  --dsa-positive: #1d7a45;
+  --dsa-negative: #a3302f;
+}
+
+/* -- Figure shell -------------------------------------------------------- */
+
+/* `.article-diagram` supplies the full-bleed frame; these two properties are
+ * re-stated from tokens so the figure follows the theme rather than the
+ * hard-coded dark values in global.css. */
+.dsa-figure.article-diagram {
+  background: var(--dsa-surface-sunken);
+  color: var(--dsa-text);
+}
+
+.dsa-figure.article-diagram > figcaption {
+  max-width: 44rem;
+  color: var(--dsa-text-muted);
+  text-align: left;
+}
+
+.dsa-figure__title {
+  margin: 0 0 1.25rem;
+  color: var(--dsa-text-strong);
+  font-size: 0.95rem;
+  font-weight: 620;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+}
+
+/* One explicit `minmax(0, 1fr)` track, not `justify-items: start`: an
+ * auto-sized grid item resolves its children against max-content, which lets a
+ * `width: 100%` row inside it grow past a 320px screen. */
+.dsa-figure__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+/* Blocks that should sit at their natural width rather than filling the column. */
+.dsa-figure__body > .dsa-matrix,
+.dsa-figure__body > .dsa-feasibility,
+.dsa-figure__body > .dsa-bits {
+  justify-self: start;
+}
+
+.dsa-figure__lead,
+.dsa-figure__note {
+  max-width: 44rem;
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.65;
+}
+
+.dsa-figure__lead {
+  color: var(--dsa-text-muted);
+  font-family: var(--dsa-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.dsa-figure__note {
+  color: var(--dsa-text-muted);
+}
+
+.dsa-figure__note code,
+.dsa-figure__lead code,
+.dsa-panel__note code,
+.dsa-status code,
+.dsa-readout code {
+  padding: 0.1em 0.3em;
+  border: 1px solid var(--dsa-border);
+  border-radius: 0.25rem;
+  background: var(--dsa-surface-sunken);
+  font-family: var(--dsa-mono);
+  font-size: 0.88em;
+}
+
+/* -- Panels and layout --------------------------------------------------- */
+
+.dsa-grid {
+  display: grid;
+  gap: 0.9rem;
+  width: 100%;
+}
+
+.dsa-grid--overview {
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+
+.dsa-panel {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  min-width: 0;
+  padding: 0.95rem 1rem 1.05rem;
+  border: 1px solid var(--dsa-border);
+  border-radius: 0.5rem;
+  background: var(--dsa-surface);
+}
+
+.dsa-panel__title {
+  margin: 0;
+  color: var(--dsa-text-strong);
+  font-family: var(--dsa-mono);
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.dsa-panel__note {
+  margin: 0;
+  color: var(--dsa-text-muted);
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+.dsa-split {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  align-items: start;
+}
+
+/* -- Array cells --------------------------------------------------------- */
+
+.dsa-cells {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.35rem;
+  max-width: 100%;
+  padding-bottom: 0.3rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.dsa-cell {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 0.15rem;
+  justify-items: center;
+  min-width: 2.9rem;
+  padding: 0.3rem 0.4rem 0.35rem;
+  border: 1px solid var(--dsa-border);
+  border-radius: 0.4rem;
+  background: var(--dsa-surface);
+  font-family: var(--dsa-mono);
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.dsa-cell__pointer {
+  min-height: 1rem;
+  color: var(--dsa-current);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.dsa-cell__pointer b {
+  margin: 0 0.1rem;
+}
+
+.dsa-cell__value {
+  color: var(--dsa-text-strong);
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dsa-cell__index {
+  color: var(--dsa-text-muted);
+  font-size: 0.6rem;
+  letter-spacing: 0.04em;
+}
+
+.dsa-cell__index--negative::before {
+  content: "";
+}
+
+.dsa-cell[data-state='selected'] {
+  border-color: var(--dsa-accent);
+  background: var(--dsa-accent-soft);
+}
+
+.dsa-cell[data-state='current'] {
+  border-color: var(--dsa-current);
+  background: var(--dsa-current-soft);
+  outline: 1px solid var(--dsa-current);
+}
+
+.dsa-cell[data-state='faded'] {
+  border-style: dashed;
+  opacity: 0.45;
+}
+
+.dsa-cells--compact .dsa-cell {
+  min-width: 2.4rem;
+}
+
+/* -- Pairs, chips, stack and queue -------------------------------------- */
+
+.dsa-pairs {
+  display: grid;
+  gap: 0.35rem;
+  width: 100%;
+}
+
+.dsa-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid var(--dsa-border);
+  border-radius: 0.35rem;
+  background: var(--dsa-surface-sunken);
+  font-family: var(--dsa-mono);
+  font-size: 0.8rem;
+}
+
+.dsa-pair__value {
+  color: var(--dsa-accent);
+}
+
+.dsa-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.dsa-chip {
+  min-width: 2rem;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid var(--dsa-border);
+  border-radius: 1rem;
+  background: var(--dsa-surface-sunken);
+  color: var(--dsa-text-strong);
+  font-family: var(--dsa-mono);
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.dsa-chip[data-state='selected'] {
+  border-color: var(--dsa-accent);
+  background: var(--dsa-accent-soft);
+}
+
+.dsa-chip[data-state='current'] {
+  border-color: var(--dsa-current);
+  background: var(--dsa-current-soft);
+  font-weight: 700;
+}
+
+.dsa-chip[data-state='default'] {
+  opacity: 0.5;
+}
+
+.dsa-stack-figure,
+.dsa-queue-figure {
+  display: grid;
+  gap: 0.4rem;
+  width: 100%;
+}
+
+.dsa-stack-figure__arrows,
+.dsa-queue-figure__ends {
+  display: flex;
+  justify-content: space-between;
+  color: var(--dsa-text-muted);
+  font-family: var(--dsa-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.dsa-stack-figure__cells {
+  display: grid;
+  gap: 0.3rem;
+  justify-items: stretch;
+}
+
+.dsa-stack-figure__cells .dsa-cell {
+  grid-template-columns: minmax(0, 1fr) auto;
+  justify-items: start;
+  min-width: 0;
+}
+
+.dsa-stack-figure__cells .dsa-cell__index {
+  justify-self: end;
+}
+
+/* -- SVG ---------------------------------------------------------------- */
+
+.dsa-svg {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  color: var(--dsa-text-muted);
+  font-family: var(--dsa-mono);
+}
+
+.dsa-svg__edge {
+  stroke: var(--dsa-border-strong);
+  stroke-width: 1.6;
+}
+
+.dsa-svg__edge.is-muted {
+  stroke: var(--dsa-border);
+}
+
+.dsa-svg__edge.is-accent {
+  stroke: var(--dsa-accent);
+  stroke-width: 2.4;
+}
+
+.dsa-svg__node circle,
+.dsa-svg__box rect {
+  fill: var(--dsa-surface-raised);
+  stroke: var(--dsa-border-strong);
+  stroke-width: 1.4;
+}
+
+.dsa-svg__node text,
+.dsa-svg__box text {
+  fill: var(--dsa-text-strong);
+  font-size: 13px;
+}
+
+.dsa-svg__node[data-state='selected'] circle,
+.dsa-svg__box[data-state='selected'] rect {
+  fill: var(--dsa-accent-soft);
+  stroke: var(--dsa-accent);
+  stroke-width: 2;
+}
+
+.dsa-svg__node[data-state='current'] circle,
+.dsa-svg__box[data-state='current'] rect {
+  fill: var(--dsa-current-soft);
+  stroke: var(--dsa-current);
+  stroke-width: 2.4;
+}
+
+.dsa-svg__node[data-state='terminal'] circle {
+  fill: var(--dsa-accent-soft);
+  stroke: var(--dsa-accent);
+  stroke-dasharray: 3 2.5;
+  stroke-width: 2;
+}
+
+.dsa-svg__box[data-state='muted'] rect {
+  fill: var(--dsa-surface-sunken);
+  stroke-dasharray: 3 3;
+}
+
+.dsa-svg__box[data-state='muted'] text,
+.dsa-svg__sub,
+.dsa-svg__label.is-muted {
+  fill: var(--dsa-text-muted);
+  font-size: 10px;
+}
+
+.dsa-svg__label {
+  fill: var(--dsa-text);
+  font-size: 12px;
+}
+
+.dsa-svg__label.is-accent {
+  fill: var(--dsa-accent);
+  font-weight: 700;
+}
+
+.dsa-svg__region {
+  fill: var(--dsa-accent-soft);
+  stroke: var(--dsa-accent);
+  stroke-width: 1.4;
+}
+
+.dsa-svg__region[data-region='b'] {
+  fill: var(--dsa-current-soft);
+  stroke: var(--dsa-current);
+  stroke-dasharray: 5 3;
+}
+
+/* -- Tables -------------------------------------------------------------- */
+
+.dsa-table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.dsa-table caption {
+  margin-bottom: 0.5rem;
+  color: var(--dsa-text-muted);
+  font-family: var(--dsa-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.dsa-table th,
+.dsa-table td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--dsa-border);
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.dsa-table thead th {
+  color: var(--dsa-text-muted);
+  font-family: var(--dsa-mono);
+  font-size: 0.64rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.dsa-table tbody th {
+  color: var(--dsa-text-strong);
+  font-weight: 600;
+}
+
+.dsa-table code {
+  padding: 0.08em 0.3em;
+  border-radius: 0.2rem;
+  background: var(--dsa-surface-sunken);
+  font-family: var(--dsa-mono);
+  font-size: 0.9em;
+}
+
+/* -- Matrix, alphabet, feasibility -------------------------------------- */
+
+.dsa-matrix {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(3.5rem, 5rem));
+  gap: 0.3rem;
+}
+
+.dsa-matrix__cell {
+  display: grid;
+  gap: 0.2rem;
+  justify-items: center;
+  padding: 0.55rem 0.3rem;
+  border: 1px solid var(--dsa-border);
+  border-radius: 0.4rem;
+  background: var(--dsa-surface);
+  font-family: var(--dsa-mono);
+}
+
+.dsa-matrix__cell[data-state='selected'] {
+  border-color: var(--dsa-accent);
+  background: var(--dsa-accent-soft);
+}
+
+.dsa-matrix__cell[data-state='current'] {
+  border-color: var(--dsa-current);
+  background: var(--dsa-current-soft);
+  outline: 1px solid var(--dsa-current);
+}
+
+.dsa-matrix__coord {
+  color: var(--dsa-text-strong);
+  font-size: 0.8rem;
+}
+
+.dsa-matrix__delta {
+  min-height: 0.9rem;
+  color: var(--dsa-text-muted);
+  font-size: 0.6rem;
+}
+
+.dsa-alphabet {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(2.4rem, 1fr));
+  gap: 0.25rem;
+  width: 100%;
+}
+
+.dsa-alphabet__cell {
+  display: grid;
+  gap: 0.1rem;
+  justify-items: center;
+  padding: 0.3rem 0.2rem;
+  border: 1px solid var(--dsa-border);
+  border-radius: 0.35rem;
+  background: var(--dsa-surface);
+  font-family: var(--dsa-mono);
+}
+
+.dsa-alphabet__letter {
+  color: var(--dsa-text-strong);
+  font-size: 0.85rem;
+}
+
+.dsa-alphabet__index {
+  color: var(--dsa-accent);
+  font-size: 0.62rem;
+}
+
+.dsa-feasibility {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.35rem;
+  max-width: 100%;
+  padding-bottom: 0.3rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.dsa-feasibility__cell {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 0.15rem;
+  justify-items: center;
+  min-width: 4.2rem;
+  padding: 0.4rem 0.45rem;
+  border: 1px solid var(--dsa-border);
+  border-radius: 0.4rem;
+  background: var(--dsa-surface);
+  font-family: var(--dsa-mono);
+}
+
+.dsa-feasibility__cell[data-state='selected'] {
+  border-color: var(--dsa-accent);
+  background: var(--dsa-accent-soft);
+}
+
+.dsa-feasibility__cell[data-state='current'] {
+  border-color: var(--dsa-current);
+  background: var(--dsa-current-soft);
+  outline: 1px solid var(--dsa-current);
+}
+
+.dsa-feasibility__value {
+  color: var(--dsa-text-strong);
+  font-size: 0.9rem;
+}
+
+.dsa-feasibility__flag {
+  color: var(--dsa-text-muted);
+  font-size: 0.64rem;
+}
+
+.dsa-feasibility__mark {
+  color: var(--dsa-current);
+  font-size: 0.56rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* -- Call stack ---------------------------------------------------------- */
+
+.dsa-callstack {
+  display: grid;
+  gap: 0.35rem;
+  width: 100%;
+}
+
+.dsa-callstack__head {
+  display: flex;
+  justify-content: space-between;
+  color: var(--dsa-text-muted);
+  font-family: var(--dsa-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.dsa-callstack__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  margin-left: calc(var(--depth) * 0.9rem);
+}
+
+.dsa-callstack__frame {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--dsa-border);
+  border-radius: 0.4rem;
+  background: var(--dsa-surface);
+}
+
+.dsa-callstack__frame[data-state='current'] {
+  border-color: var(--dsa-accent);
+  background: var(--dsa-accent-soft);
+}
+
+.dsa-callstack__name {
+  color: var(--dsa-text-strong);
+  font-family: var(--dsa-mono);
+  font-size: 0.82rem;
+}
+
+.dsa-callstack__pending {
+  color: var(--dsa-text-muted);
+  font-size: 0.68rem;
+}
+
+.dsa-callstack__return {
+  color: var(--dsa-positive);
+  font-family: var(--dsa-mono);
+  font-size: 0.74rem;
+  white-space: nowrap;
+}
+
+/* -- Chart legend and flow ---------------------------------------------- */
+
+.dsa-chart__line {
+  stroke: var(--dsa-accent);
+  stroke-width: 2;
+}
+
+.dsa-chart__line[data-series='const'] {
+  stroke: var(--dsa-text-muted);
+}
+
+.dsa-chart__line[data-series='log'] {
+  stroke: var(--dsa-positive);
+}
+
+.dsa-chart__line[data-series='linear'] {
+  stroke: var(--dsa-accent);
+}
+
+.dsa-chart__line[data-series='nlogn'] {
+  stroke: var(--dsa-current);
+}
+
+.dsa-chart__line[data-series='quad'] {
+  stroke: #e0b450;
+}
+
+.dsa-chart__line[data-series='exp'] {
+  stroke: var(--dsa-negative);
+}
+
+.dsa-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dsa-legend__item {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  color: var(--dsa-text-muted);
+  font-family: var(--dsa-mono);
+  font-size: 0.7rem;
+}
+
+.dsa-legend__swatch {
+  width: 1.4rem;
+  height: 0;
+  border-top: 2px solid var(--dsa-accent);
+}
+
+.dsa-legend__swatch[data-series='const'] {
+  border-color: var(--dsa-text-muted);
+}
+
+.dsa-legend__swatch[data-series='log'] {
+  border-top-style: dotted;
+  border-color: var(--dsa-positive);
+}
+
+.dsa-legend__swatch[data-series='nlogn'] {
+  border-top-style: dashed;
+  border-color: var(--dsa-current);
+}
+
+.dsa-legend__swatch[data-series='quad'] {
+  border-top-style: dotted;
+  border-color: #e0b450;
+}
+
+.dsa-legend__swatch[data-series='exp'] {
+  border-top-style: dashed;
+  border-color: var(--dsa-negative);
+}
+
+.dsa-legend__note {
+  color: var(--dsa-negative);
+}
+
+.dsa-flow {
+  display: grid;
+  gap: 0.4rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+
+.dsa-flow__step {
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr);
+  gap: 0.3rem 0.75rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--dsa-border);
+  border-radius: 0.45rem;
+  background: var(--dsa-surface);
+}
+
+.dsa-flow__order {
+  grid-row: span 3;
+  color: var(--dsa-text-muted);
+  font-family: var(--dsa-mono);
+  font-size: 0.72rem;
+}
+
+.dsa-flow__question {
+  color: var(--dsa-text-strong);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.dsa-flow__yes {
+  color: var(--dsa-text);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.dsa-flow__yes b {
+  color: var(--dsa-accent);
+  font-family: var(--dsa-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+
+.dsa-flow__no {
+  color: var(--dsa-text-muted);
+  font-family: var(--dsa-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.dsa-flow__step--end {
+  border-style: dashed;
+}
+
+/* -- Controls ------------------------------------------------------------ */
+
+.dsa-controls {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.dsa-controls--row {
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  align-items: end;
+}
+
+.dsa-control {
+  display: grid;
+  gap: 0.3rem;
+  grid-template-areas: 'label value' 'field field';
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-width: 0;
+}
+
+.dsa-control--actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.dsa-control__label {
+  grid-area: label;
+  color: var(--dsa-text-muted);
+  font-family: var(--dsa-mono);
+  font-size: 0.64rem;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.dsa-control__value {
+  grid-area: value;
+  color: var(--dsa-accent);
+  font-family: var(--dsa-mono);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dsa-control__range,
+.dsa-control__select {
+  grid-area: field;
+  width: 100%;
+  min-height: 2.75rem;
+  accent-color: var(--dsa-accent);
+}
+
+.dsa-control__select {
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--dsa-border-strong);
+  border-radius: 0.35rem;
+  background: var(--dsa-surface-raised);
+  color: var(--dsa-text-strong);
+  font-family: var(--dsa-mono);
+  font-size: 0.82rem;
+}
+
+.dsa-segmented {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.dsa-segmented__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.3rem;
+}
+
+.dsa-segmented input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.dsa-segmented label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--dsa-border-strong);
+  border-radius: 0.35rem;
+  background: var(--dsa-surface-raised);
+  color: var(--dsa-text);
+  cursor: pointer;
+  font-family: var(--dsa-mono);
+  font-size: 0.74rem;
+}
+
+.dsa-segmented input:checked + label {
+  border-color: var(--dsa-accent);
+  background: var(--dsa-accent);
+  color: var(--dsa-accent-text);
+  font-weight: 700;
+}
+
+.dsa-segmented input:focus-visible + label {
+  outline: 2px solid var(--dsa-accent);
+  outline-offset: 2px;
+}
+
+.dsa-toggle {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--dsa-text);
+  cursor: pointer;
+  font-size: 0.82rem;
+}
+
+.dsa-toggle input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--dsa-accent);
+}
+
+.dsa-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.95rem;
+  border: 1px solid var(--dsa-accent);
+  border-radius: 0.35rem;
+  background: var(--dsa-accent-soft);
+  color: var(--dsa-text-strong);
+  cursor: pointer;
+  font-family: var(--dsa-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.02em;
+  transition: background 140ms ease;
+}
+
+.dsa-button:hover:not(:disabled) {
+  background: var(--dsa-accent);
+  color: var(--dsa-accent-text);
+}
+
+.dsa-button:disabled {
+  border-color: var(--dsa-border);
+  background: transparent;
+  color: var(--dsa-text-muted);
+  cursor: not-allowed;
+}
+
+.dsa-button--quiet {
+  border-color: var(--dsa-border-strong);
+  background: transparent;
+}
+
+.dsa-button--small {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.68rem;
+}
+
+.dsa-button code {
+  padding: 0 0.2em;
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.dsa-figure :focus-visible {
+  border-radius: 0.2rem;
+  outline: 2px solid var(--dsa-accent);
+  outline-offset: 2px;
+}
+
+/* -- Stepper, readouts, status ------------------------------------------ */
+
+.dsa-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  width: 100%;
+}
+
+.dsa-stepper__count {
+  margin: 0;
+  color: var(--dsa-text-muted);
+  font-family: var(--dsa-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+}
+
+.dsa-readouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+  margin: 0;
+}
+
+.dsa-readout {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--dsa-border);
+  border-radius: 0.4rem;
+  background: var(--dsa-surface-sunken);
+}
+
+.dsa-readout dt {
+  color: var(--dsa-text-muted);
+  font-family: var(--dsa-mono);
+  font-size: 0.6rem;
+  font-weight: 650;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.dsa-readout dd {
+  margin: 0;
+  overflow-x: auto;
+  color: var(--dsa-text-strong);
+  font-size: 0.82rem;
+  scrollbar-width: thin;
+}
+
+.dsa-status {
+  max-width: 44rem;
+  margin: 0;
+  color: var(--dsa-text);
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+/* -- Bisect gaps --------------------------------------------------------- */
+
+.dsa-gaps {
+  display: flex;
+  gap: 0.35rem;
+  align-items: flex-end;
+  min-height: 2.6rem;
+}
+
+.dsa-gap {
+  position: relative;
+  flex: 0 0 auto;
+  width: 2.9rem;
+  margin-right: -1.45rem;
+  margin-left: -1.45rem;
+  text-align: center;
+}
+
+.dsa-gap:first-child {
+  margin-left: 0;
+}
+
+.dsa-gap:last-child {
+  margin-right: 0;
+}
+
+.dsa-gap__mark {
+  display: block;
+  color: var(--dsa-accent);
+  font-family: var(--dsa-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.04em;
+}
+
+.dsa-gap__mark::after {
+  display: block;
+  content: "▼";
+}
+
+.dsa-gap__mark[data-mark='right'] {
+  color: var(--dsa-current);
+}
+
+/* Both boundaries in one gap: stack the labels so neither is hidden. */
+.dsa-gap[data-coincident] .dsa-gap__mark[data-mark='left'] {
+  margin-bottom: 0.1rem;
+}
+
+/* -- Bits ---------------------------------------------------------------- */
+
+.dsa-bits {
+  display: grid;
+  gap: 0.35rem;
+  width: 100%;
+  max-width: 24rem;
+}
+
+.dsa-bits__row {
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr) 3.5rem;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.dsa-bits__name {
+  color: var(--dsa-text-muted);
+  font-family: var(--dsa-mono);
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.dsa-bits__cells {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.dsa-bits__bit {
+  flex: 1 1 0;
+  padding: 0.3rem 0;
+  border: 1px solid var(--dsa-border);
+  border-radius: 0.3rem;
+  background: var(--dsa-surface-sunken);
+  color: var(--dsa-text-muted);
+  font-family: var(--dsa-mono);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.dsa-bits__bit[data-set='true'] {
+  border-color: var(--dsa-accent);
+  background: var(--dsa-accent-soft);
+  color: var(--dsa-text-strong);
+  font-weight: 700;
+}
+
+.dsa-bits__operator {
+  color: var(--dsa-accent);
+  font-family: var(--dsa-mono);
+  font-size: 1.1rem;
+  text-align: center;
+}
+
+.dsa-bits__decimal {
+  color: var(--dsa-text);
+  font-family: var(--dsa-mono);
+  font-size: 0.78rem;
+  text-align: right;
+}
+
+.dsa-bits__decimal.is-result {
+  color: var(--dsa-accent);
+  font-weight: 700;
+}
+
+/* -- Progress ------------------------------------------------------------ */
+
+.dsa-progress {
+  width: 100%;
+}
+
+.dsa-progress__track {
+  width: 100%;
+  height: 0.5rem;
+  overflow: hidden;
+  border: 1px solid var(--dsa-border);
+  border-radius: 1rem;
+  background: var(--dsa-surface-sunken);
+}
+
+.dsa-progress__fill {
+  display: block;
+  height: 100%;
+  background: var(--dsa-accent);
+  transition: width 200ms ease;
+}
+
+/* -- Checklists ---------------------------------------------------------- */
+
+.dsa-checklist-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+  gap: 0.9rem;
+  width: 100%;
+}
+
+.dsa-checklist {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+  min-width: 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--dsa-border);
+  border-radius: 0.5rem;
+  background: var(--dsa-surface);
+}
+
+.dsa-checklist__header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--dsa-border);
+}
+
+.dsa-checklist__title {
+  margin: 0;
+  color: var(--dsa-text-strong);
+  font-size: 0.85rem;
+  font-weight: 620;
+}
+
+.dsa-checklist__count {
+  margin: 0;
+  color: var(--dsa-accent);
+  font-family: var(--dsa-mono);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dsa-checklist__items {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dsa-checklist__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.2rem 0.6rem;
+  align-items: center;
+  padding: 0.3rem 0;
+  line-height: 1.4;
+}
+
+.dsa-checklist__items--plain .dsa-checklist__item {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.dsa-checklist__item input[type='checkbox'] {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--dsa-accent);
+}
+
+.dsa-checklist__item label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.5rem;
+  align-items: baseline;
+  min-height: 1.75rem;
+  color: var(--dsa-text);
+  cursor: pointer;
+  font-size: 0.84rem;
+}
+
+.dsa-checklist__number {
+  color: var(--dsa-text-muted);
+  font-family: var(--dsa-mono);
+  font-size: 0.68rem;
+}
+
+.dsa-checklist__item.is-complete label {
+  color: var(--dsa-text-muted);
+  text-decoration: line-through;
+}
+
+.dsa-checklist__link {
+  grid-column: 2 / -1;
+  color: var(--dsa-accent);
+  font-family: var(--dsa-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+}
+
+.dsa-checklist__link:hover {
+  text-decoration: underline;
+}
+
+.dsa-tag {
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--dsa-border);
+  border-radius: 1rem;
+  color: var(--dsa-text-muted);
+  font-family: var(--dsa-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.dsa-tag[data-difficulty='easy'] {
+  border-color: var(--dsa-positive);
+  color: var(--dsa-positive);
+}
+
+.dsa-tag[data-difficulty='medium'] {
+  border-color: #e0b450;
+  color: #e0b450;
+}
+
+.dsa-tag[data-difficulty='hard'] {
+  border-color: var(--dsa-negative);
+  color: var(--dsa-negative);
+}
+
+/* -- Quiz ---------------------------------------------------------------- */
+
+.dsa-quiz {
+  width: 100%;
+}
+
+.dsa-quiz__list {
+  display: grid;
+  gap: 0.8rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.dsa-quiz__item {
+  min-width: 0;
+}
+
+.dsa-quiz__fieldset {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.9rem 1rem 1rem;
+  border: 1px solid var(--dsa-border);
+  border-radius: 0.5rem;
+  background: var(--dsa-surface);
+}
+
+.dsa-quiz__legend {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  padding: 0;
+  color: var(--dsa-text-strong);
+  font-size: 0.88rem;
+  font-weight: 620;
+}
+
+.dsa-quiz__number {
+  color: var(--dsa-accent);
+  font-family: var(--dsa-mono);
+  font-size: 0.72rem;
+}
+
+.dsa-pre {
+  max-width: 100%;
+  margin: 0;
+  padding: 0.8rem 0.9rem;
+  overflow-x: auto;
+  border: 1px solid var(--dsa-border);
+  border-radius: 0.4rem;
+  background: var(--dsa-surface-sunken);
+  color: var(--dsa-text-strong);
+  font-family: var(--dsa-mono);
+  font-size: 0.78rem;
+  line-height: 1.6;
+  tab-size: 4;
+}
+
+.dsa-quiz__options {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.dsa-quiz__options input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.dsa-quiz__options label {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  min-height: 2.6rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--dsa-border-strong);
+  border-radius: 0.35rem;
+  background: var(--dsa-surface-raised);
+  color: var(--dsa-text);
+  cursor: pointer;
+  font-size: 0.82rem;
+}
+
+.dsa-quiz__options input:checked + label {
+  border-color: var(--dsa-accent);
+  background: var(--dsa-accent-soft);
+  color: var(--dsa-text-strong);
+}
+
+.dsa-quiz__options input:focus-visible + label {
+  outline: 2px solid var(--dsa-accent);
+  outline-offset: 2px;
+}
+
+.dsa-quiz__options input:disabled + label {
+  cursor: default;
+  opacity: 0.75;
+}
+
+.dsa-quiz__letter {
+  color: var(--dsa-text-muted);
+  font-family: var(--dsa-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.dsa-quiz__options label code {
+  font-family: var(--dsa-mono);
+  font-size: 0.9em;
+}
+
+.dsa-quiz__feedback {
+  margin: 0;
+  color: var(--dsa-text);
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.dsa-quiz__item[data-result='correct'] .dsa-quiz__fieldset {
+  border-color: var(--dsa-positive);
+}
+
+.dsa-quiz__item[data-result='correct'] .dsa-quiz__feedback {
+  color: var(--dsa-positive);
+}
+
+.dsa-quiz__item[data-result='incorrect'] .dsa-quiz__fieldset {
+  border-color: var(--dsa-negative);
+}
+
+.dsa-quiz__item[data-result='incorrect'] .dsa-quiz__feedback {
+  color: var(--dsa-negative);
+}
+
+.dsa-quiz__feedback code {
+  padding: 0.08em 0.3em;
+  border-radius: 0.2rem;
+  background: var(--dsa-surface-sunken);
+  color: var(--dsa-text-strong);
+  font-family: var(--dsa-mono);
+}
+
+/* -- Details, side-by-side, copy ---------------------------------------- */
+
+.dsa-details {
+  width: 100%;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--dsa-border);
+  border-radius: 0.45rem;
+  background: var(--dsa-surface);
+}
+
+.dsa-details > summary {
+  color: var(--dsa-text-strong);
+  cursor: pointer;
+  font-family: var(--dsa-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.dsa-details[open] > summary {
+  margin-bottom: 0.75rem;
+}
+
+.dsa-sxs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.dsa-sxs__col {
+  min-width: 0;
+}
+
+.dsa-sxs__lang {
+  margin: 0 0 0.4rem;
+  color: var(--dsa-text-muted);
+  font-family: var(--dsa-mono);
+  font-size: 0.64rem;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.dsa-sxs__col pre {
+  margin: 0 !important;
+}
+
+.dsa-copyblock {
+  position: relative;
+  margin: 2rem 0;
+}
+
+.dsa-copyblock__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.dsa-copyblock__title {
+  margin: 0;
+  color: var(--dsa-text-muted);
+  font-family: var(--dsa-mono);
+  font-size: 0.64rem;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.dsa-copyblock pre {
+  margin: 0;
+}
+
+.dsa-codewrap {
+  position: relative;
+}
+
+.dsa-copy {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--dsa-border-strong);
+  border-radius: 0.3rem;
+  background: var(--dsa-surface-raised);
+  color: var(--dsa-text-muted);
+  cursor: pointer;
+  font-family: var(--dsa-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  opacity: 0;
+  text-transform: uppercase;
+  transition: opacity 140ms ease, color 140ms ease;
+}
+
+.dsa-codewrap:hover .dsa-copy,
+.dsa-copy:focus-visible,
+.dsa-copy.is-done {
+  opacity: 1;
+}
+
+.dsa-copy:hover,
+.dsa-copy.is-done {
+  border-color: var(--dsa-accent);
+  color: var(--dsa-accent);
+}
+
+/* Touch devices have no hover, so the button has to be visible by default —
+ * and big enough to hit. */
+@media (hover: none) {
+  .dsa-copy {
+    min-height: 2.5rem;
+    padding: 0.4rem 0.8rem;
+    opacity: 1;
+  }
+}
+
+/* -- Article-scoped prose adjustments ------------------------------------ */
+
+/* `## 22. collections.defaultdict` is one unbreakable token wider than a 320px
+ * column, which pushed the whole page sideways. Scoped to this article's prose
+ * class so the other posts keep their current heading behaviour. */
+.prose--dsa h1 code,
+.prose--dsa h2 code,
+.prose--dsa h3 code {
+  overflow-wrap: anywhere;
+}
+
+/* -- No scripting -------------------------------------------------------- */
+
+/* Every widget is server-rendered in its documented default state, so the
+ * article reads correctly with scripting off. What would not read correctly is
+ * a row of sliders, steppers and buttons that do nothing, so those are hidden
+ * where the browser tells us scripting is unavailable. The readouts stay, which
+ * leaves each figure as a labelled static diagram.
+ *
+ * Done with the `scripting` media feature rather than a class toggled by
+ * script: a class added at runtime would move the controls after first paint,
+ * and the whole point of rendering at build time is that nothing shifts. */
+@media (scripting: none) {
+  .dsa-figure .dsa-controls,
+  .dsa-figure .dsa-stepper,
+  .dsa-copyblock [data-dsa-action],
+  .dsa-copyblock [data-dsa-readout] {
+    display: none;
+  }
+}
+
+/* -- Print ---------------------------------------------------------------- */
+
+/* On paper a widget cannot be operated, so each one becomes the labelled static
+ * diagram it already is underneath: the controls go, the readouts and the
+ * explanation stay. Two constraints drove the rest of this block.
+ *
+ * Browsers drop background colours when printing, and this is a dark theme, so
+ * anything that relies on a dark background behind light text would come out
+ * invisible. The `--dsa-*` tokens are therefore re-pointed at the light set —
+ * the same values `[data-theme="light"]` uses — and Shiki's inline token
+ * colours, which are near-white, are overridden outright.
+ *
+ * Paper cannot scroll. Every `overflow-x: auto` on screen is a clip on paper,
+ * so the cells, tables and code blocks wrap instead. */
+@media print {
+  :root {
+    --dsa-surface: #ffffff;
+    --dsa-surface-raised: #ffffff;
+    --dsa-surface-sunken: #f4f6f9;
+    --dsa-border: rgba(31, 48, 69, 0.3);
+    --dsa-border-strong: rgba(31, 48, 69, 0.55);
+    --dsa-text: #1b232d;
+    --dsa-text-strong: #000000;
+    --dsa-text-muted: #4a5663;
+    --dsa-accent: #0b5f75;
+    --dsa-accent-soft: #eef4f6;
+    --dsa-current: #4035a8;
+    --dsa-current-soft: #efedfa;
+    --dsa-positive: #16633a;
+    --dsa-negative: #8c2726;
+  }
+
+  /* The article's own prose is light grey on a dark page; on white it would be
+   * almost unreadable. Scoped to this article, as elsewhere in this file.
+   *
+   * Written as `.prose.prose--dsa` rather than `.prose--dsa` because several of
+   * the rules being overridden — `.prose > p:first-child`, `.prose table` — are
+   * more specific than a single class, and a tie would be settled by whichever
+   * stylesheet the bundler happened to emit last. */
+  .prose.prose--dsa,
+  .prose.prose--dsa p,
+  .prose.prose--dsa > p:first-child,
+  .prose.prose--dsa li,
+  .prose.prose--dsa td,
+  .prose.prose--dsa th,
+  .prose.prose--dsa blockquote {
+    color: #1b232d;
+  }
+
+  .prose.prose--dsa h1,
+  .prose.prose--dsa h2,
+  .prose.prose--dsa h3,
+  .prose.prose--dsa strong {
+    color: #000;
+  }
+
+  .prose.prose--dsa :not(pre) > code {
+    border-color: rgba(31, 48, 69, 0.3);
+    background: #f4f6f9;
+    color: #11161c;
+  }
+
+  .prose.prose--dsa a {
+    color: #0b5f75;
+  }
+
+  /* Shiki sets `color` inline on the <pre> and on every token span, tuned for a
+   * dark background. Legibility beats fidelity here, so the highlighting is
+   * dropped and the weights Shiki also sets are kept. */
+  .prose--dsa pre.astro-code,
+  .prose--dsa pre.astro-code span {
+    background: #fff !important;
+    color: #11161c !important;
+  }
+
+  .prose--dsa pre.astro-code {
+    overflow: visible !important;
+    border: 1px solid rgba(31, 48, 69, 0.3);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .dsa-figure.article-diagram {
+    border-color: rgba(31, 48, 69, 0.3);
+    background: #fff;
+  }
+
+  /* Controls cannot be operated on paper, so they are removed rather than
+   * printed dead. The stepper's count stays: without it a walkthrough frozen at
+   * its first state would hide the fact that later states exist. */
+  .dsa-figure .dsa-controls,
+  .dsa-figure .dsa-stepper [data-dsa-step],
+  .dsa-copyblock [data-dsa-action],
+  .dsa-copyblock [data-dsa-readout],
+  .dsa-copy,
+  .dsa-checklist__link {
+    display: none;
+  }
+
+  .dsa-stepper__count {
+    margin: 0;
+  }
+
+  /* Rows and tables wrap instead of scrolling, because a printed page clips
+   * whatever a scroller would have hidden. */
+  .dsa-cells,
+  .dsa-feasibility {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  /* `.prose table` is a scroller on screen; on paper a scroller is a clip. This
+   * covers the article's own cheat-sheet tables as well as the components'. */
+  .prose.prose--dsa table,
+  .prose.prose--dsa .dsa-table {
+    display: table;
+    width: 100%;
+    overflow: visible;
+    table-layout: fixed;
+  }
+
+  .prose.prose--dsa th,
+  .prose.prose--dsa td {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .dsa-readout dd {
+    overflow: visible;
+  }
+
+  /* The complexity table and the quiz answer key are content, not chrome: a
+   * printed copy that omits them is incomplete. src/scripts/dsa-interactive.ts
+   * opens them on `beforeprint`, because `open` is an attribute and CSS cannot
+   * set it; this is the fallback for the browsers where `display` still works. */
+  .dsa-details[open] > summary {
+    margin-bottom: 0.75rem;
+  }
+
+  .dsa-details > *:not(summary) {
+    display: block;
+  }
+
+  /* Keep the ink that carries meaning no other way. Everything else in these
+   * components is already labelled in words. */
+  .dsa-progress__fill,
+  .dsa-bits__bit[data-set='true'] {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  /* Do not split a unit across a page; tall figures may still break, which is
+   * better than forcing a mostly empty page before one. */
+  .dsa-panel,
+  .dsa-checklist,
+  .dsa-quiz__item,
+  .dsa-readout,
+  .dsa-flow__step,
+  .dsa-callstack__row,
+  .dsa-figure .dsa-svg {
+    break-inside: avoid;
+  }
+
+  .dsa-figure__title,
+  .dsa-figure__lead,
+  .dsa-checklist__header {
+    break-after: avoid;
+  }
+
+  .dsa-figure figcaption {
+    break-before: avoid;
+  }
+}
+
+/* -- Table of contents: grouped mode ------------------------------------ */
+
+.table-of-contents__group > a {
+  color: var(--dsa-text-strong, #c8d1da);
+  font-weight: 650;
+}
+
+.table-of-contents__group:not(:first-child) {
+  margin-top: 0.75rem;
+}
+
+/* -- Narrow screens ------------------------------------------------------ */
+
+@media (max-width: 47rem) {
+  .dsa-figure__body {
+    gap: 1rem;
+  }
+
+  .dsa-split,
+  .dsa-split--stack,
+  .dsa-checklist-groups,
+  .dsa-sxs,
+  .dsa-grid--overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dsa-controls--row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dsa-matrix {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .dsa-callstack__row {
+    grid-template-columns: minmax(0, 1fr);
+    margin-left: calc(var(--depth) * 0.5rem);
+  }
+
+  .dsa-callstack__return {
+    text-align: right;
+  }
+
+  .dsa-checklist__item {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .dsa-tag {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .dsa-bits__row {
+    grid-template-columns: 2.4rem minmax(0, 1fr) 3rem;
+  }
+
+  /* Comfortable tapping: the label is the real target for a checkbox. */
+  .dsa-checklist__item label,
+  .dsa-quiz__options label {
+    min-height: 2.5rem;
+  }
+
+  .dsa-checklist__item input[type='checkbox'] {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+}
+
+@media (max-width: 28rem) {
+  .dsa-alphabet {
+    grid-template-columns: repeat(auto-fit, minmax(2.1rem, 1fr));
+  }
+
+  .dsa-readouts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dsa-cell,
+  .dsa-progress__fill,
+  .dsa-button,
+  .dsa-copy {
+    transition: none;
+  }
+}

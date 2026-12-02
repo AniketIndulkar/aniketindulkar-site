@@ -2,6 +2,7 @@
 import type { MarkdownHeading } from 'astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import TableOfContents from '../components/TableOfContents.astro';
+import DsaInteractive from '../components/DsaInteractive.astro';
 import BaseLayout from './BaseLayout.astro';
 // Math is rendered to KaTeX markup at build time by plugins/satteri-katex.mjs.
 // Imported here, not in global.css, so pages that cannot contain math do not
@@ -17,6 +18,8 @@ interface Props {
   socialImage?: string;
   readingTime: number;
   headings: MarkdownHeading[];
+  tocDepths?: number[];
+  interactive?: boolean;
   series?: { id: string; title: string; order: number };
   seriesPosts?: Array<{ id: string; title: string; order: number }>;
   currentPostId?: string;
@@ -31,6 +34,8 @@ const {
   socialImage = '/og.png',
   readingTime,
   headings,
+  tocDepths,
+  interactive = false,
   series,
   seriesPosts = [],
   currentPostId,
@@ -123,10 +128,10 @@ const articleStructuredData = {
           <div class="article-main">
             <details class="article-toc-mobile">
               <summary>In this article</summary>
-              <TableOfContents headings={headings} label="Article sections" />
+              <TableOfContents headings={headings} depths={tocDepths} label="Article sections" />
             </details>
 
-            <div class="prose">
+            <div class:list={['prose', { 'prose--dsa': interactive }]}>
               <slot />
             </div>
 
@@ -185,10 +190,12 @@ const articleStructuredData = {
           </div>
 
           <aside class="article-sidebar">
-            <TableOfContents headings={headings} />
+            <TableOfContents headings={headings} depths={tocDepths} />
           </aside>
         </div>
       </article>
     </main>
   </div>
+
+  {interactive && <DsaInteractive />}
 </BaseLayout>

@@ -13,6 +13,9 @@ const writing = defineCollection({
     publishedDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
     topics: z.array(z.string()).default([]),
+    // Which heading levels the sidebar table of contents lists. Defaults to
+    // h2/h3; a handbook that uses h1 for its parts sets [1, 2] instead.
+    tocDepths: z.array(z.number().int().min(1).max(4)).nonempty().optional(),
     socialImage: z.string().startsWith('/').optional(),
     featured: z.boolean().default(false),
     series: z
