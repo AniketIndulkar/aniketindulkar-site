@@ -75,6 +75,33 @@ export const apps: AppEntry[] = [
     features: ['Quick Settings tile', 'CSV export', 'Offline first', 'Goals and streaks'],
   },
 
+  {
+    name: 'Octave',
+    icon: '/images/apps/octave.png',
+    tagline: 'See how your hobbies fit together across eight areas of life.',
+    description:
+      'Each check-in adds to a shape that changes with your week. A walk might count towards both physical and emotional wellbeing. As older check-ins fade over seven days, you can see which areas could use some attention. Log a hobby from a home screen widget or look back at weekly and monthly patterns.',
+    status: 'live',
+    platform: 'Android',
+    category: 'Lifestyle',
+    href: 'https://play.google.com/store/apps/details?id=dev.novanest.octave',
+    storeLabel: 'Google Play',
+    features: ['Hobby tracking', 'Weekly balance', 'Home screen widgets', 'Local backups'],
+  },
+  {
+    name: 'Pebble',
+    icon: '/images/apps/pebble.png',
+    tagline: 'See a month of spending as a tray of stones, each sized by the amount you spent.',
+    description:
+      'Tilt your phone to shift the stones, tap one to inspect a purchase or group them by category. You can schedule recurring bills and export your history to CSV. With your permission, Pebble can also log payments from notifications sent by the banking and wallet apps you choose, all on your phone.',
+    status: 'live',
+    platform: 'Android',
+    category: 'Productivity',
+    href: 'https://play.google.com/store/apps/details?id=dev.novanest.pebble',
+    storeLabel: 'Google Play',
+    features: ['Expense tracking', 'Recurring bills', 'CSV export', 'Offline first'],
+  },
+
   // Next app: add an entry with status 'testing' and no `href`. The card then
   // renders without a store link, so it is safe to publish before the listing
   // goes public.
