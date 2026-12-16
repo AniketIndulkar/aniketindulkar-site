@@ -1,0 +1,340 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+
+const stages = [
+  { name: 'Article', copy: 'Save an article that catches your eye. Relearn turns it into a summary, a flashcard and a quiz.', icon: 'M6 3h12v18l-6-4-6 4Z' },
+  { name: 'Summary', copy: 'Find the idea worth keeping. Three short points connect the blue haze to the distance between ridges.', icon: 'M3 5h18M3 12h18M3 19h11' },
+  { name: 'Flashcard', copy: 'Try explaining the view in your own words. Then check your answer against the flashcard.', icon: 'M3 7h16v13H3zM6 4h16v13' },
+  { name: 'Quiz', copy: 'Test the idea with a different question. Which colour makes those distant peaks look blue?', icon: 'M3 6l2 2 4-5M12 6h9M3 16l2 2 4-5M12 16h9' },
+];
+---
+
+<BaseLayout title="Relearn — Aniket Indulkar" description="Follow a saved article through Relearn as it becomes a summary, a flashcard and a quiz.">
+  <div class="track">
+    <div class="scene">
+      <div class="landscape" aria-hidden="true">
+        <div class="moon"></div>
+        <div class="range"></div>
+        <div class="pines"></div>
+      </div>
+      <SiteHeader />
+      <main>
+        <header>
+          <p class="section-eyebrow">Featured project</p>
+          <h1>Relearn</h1>
+          <div class="intro">
+            {stages.map(({ copy }) => <p>{copy}</p>)}
+          </div>
+          <nav aria-label="Project stages">
+            {stages.map(({ name }) => <button type="button">{name}</button>)}
+          </nav>
+          <p class="hint" aria-hidden="true"><span>↓</span> Scroll to explore</p>
+        </header>
+
+        <div class="cards">
+          {stages.map(({ name, icon }, i) => (
+            <article aria-label={name}>
+              <div class="meta">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                  <path d={icon} />
+                </svg>
+                {i === 0 ? 'Saved article' : name}
+                <span>0{i + 1} / 04</span>
+              </div>
+              {i === 0 && <>
+                <h2>Why distant mountains look blue</h2>
+                <p>Look across a valley. The trees on the nearest ridge are green, yet the peaks beyond it fade to blue.</p>
+                <p>Between you and each ridge, <mark>air molecules scatter blue light more than red</mark>. The farther you look, the more blue light reaches you from the air along the way.</p>
+              </>}
+              {i === 1 && <>
+                <h2>Distance adds a blue haze</h2>
+                <ul>
+                  <li>Air scatters blue light more strongly than red light.</li>
+                  <li>Light from a distant ridge travels through more air.</li>
+                  <li>More scattered blue light mixes with the ridge’s own colours.</li>
+                </ul>
+              </>}
+              {i === 2 && <>
+                <h2>Why does the far ridge look bluer than the near one?</h2>
+                <p class="answer">Answer</p>
+                <p>There’s more air between you and the far ridge. That extra air scatters more blue light into your line of sight.</p>
+              </>}
+              {i === 3 && <>
+                <h2>Which light do air molecules scatter more strongly?</h2>
+                <ol>
+                  <li>Red light</li>
+                  <li class="correct">Blue light <span aria-hidden="true">✓</span><span class="visually-hidden">Correct answer</span></li>
+                  <li>Both equally</li>
+                </ol>
+              </>}
+            </article>
+          ))}
+        </div>
+      </main>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const track = document.querySelector<HTMLElement>('.track')!;
+  const scene = document.querySelector<HTMLElement>('.scene')!;
+  const cards = [...document.querySelectorAll<HTMLElement>('.cards article')];
+  const buttons = document.querySelectorAll('main button');
+  const hint = document.querySelector<HTMLElement>('.hint')!;
+  const last = cards.length - 1;
+
+  const captions = document.querySelectorAll<HTMLElement>('.intro p');
+  const clamp = (x: number) => Math.min(1, Math.max(0, x));
+  function ease(x: number) {
+    const t = clamp(x);
+    return t * t * (3 - 2 * t);
+  }
+
+  // Coordinates are measured in stages. Leave a reading pause at every stop.
+  function update() {
+    const distance = track.offsetHeight - scene.offsetHeight;
+    if (!distance) return;
+    const step = clamp(-track.getBoundingClientRect().top / distance) * last;
+    const index = Math.floor(step);
+    const progress = index + ease((step - index - 0.22) / 0.56);
+    const current = Math.round(progress);
+    const pullback = ease((step - 2.68) / 0.32);
+    scene.style.setProperty('--travel', String(step / last));
+    scene.style.setProperty('--pullback', String(pullback));
+    scene.style.setProperty('--highlight', String(ease(step / 0.28)));
+    hint.style.opacity = String(1 - ease(step * 4));
+
+    cards.forEach((card, i) => {
+      // Each sheet lifts out from the article, then settles over the previous one.
+      const entering = clamp(i - progress);
+      const behind = Math.max(0, progress - i);
+      const lift = Math.sin(entering * Math.PI);
+      card.style.setProperty('--enter', String(entering));
+      card.style.setProperty('--behind', String(behind));
+      card.style.setProperty('--lift', String(lift));
+      // Clear the outgoing text before the next sheet covers it.
+      card.style.setProperty('--ink', String(1 - ease(behind * 4)));
+      card.style.setProperty('--opacity', String(ease((1 - entering - 0.22) / 0.2)));
+      card.classList.toggle('active', i === current);
+      buttons[i].setAttribute('aria-current', String(i === current));
+      const delta = i - progress;
+      captions[i].classList.toggle('active', i === current);
+      captions[i].style.setProperty('--fade', String(1 - ease((Math.abs(delta) - 0.27) / 0.23)));
+      captions[i].style.setProperty('--offset', clamp(Math.abs(delta)) * Math.sign(delta) * 24 + 'px');
+    });
+    scene.style.setProperty('--stage', String(progress));
+  }
+
+  buttons.forEach((button, i) => button.addEventListener('click', () => {
+    window.scrollTo(0, track.offsetTop + (track.offsetHeight - scene.offsetHeight) * i / last);
+  }));
+  track.classList.add('ready');
+  window.addEventListener('scroll', update, { passive: true });
+  new ResizeObserver(update).observe(track);
+  update();
+</script>
+
+<style>
+  .scene {
+    position: relative;
+    isolation: isolate;
+  }
+  .landscape { display: none; }
+  .scene::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 0;
+    height: 40vw;
+    background: url('/images/relearn.webp') center bottom / 100% 100% no-repeat;
+    mask-image: linear-gradient(transparent, black 40%);
+    transform: scaleX(-1);
+  }
+  main {
+    width: min(100%, 76rem);
+    margin: auto;
+    padding: 4rem var(--page-gutter) 26vw;
+    display: grid;
+    gap: 3rem;
+  }
+  header, .cards {
+    width: min(100%, 32rem);
+    margin: auto;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(3.6rem, 7.2vw, 5.8rem);
+    font-weight: 535;
+    letter-spacing: -0.055em;
+    line-height: 1;
+  }
+  .intro {
+    margin: 1.6rem 0 0;
+    font-size: clamp(1rem, 1.5vw, 1.16rem);
+    color: var(--muted);
+    line-height: 1.75;
+    max-width: 37ch;
+  }
+  .intro p { margin: 0; }
+  .intro p:not(:first-child), nav, .hint { display: none; }
+  mark {
+    color: inherit;
+    background: linear-gradient(#6ed9ee29, #6ed9ee29) left / calc(100% * var(--highlight, 1)) 100% no-repeat;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  article { --accent: var(--cyan); }
+  article:nth-child(2) { --accent: #96b5ff; }
+  article:nth-child(3) { --accent: #b7aaff; }
+  article:nth-child(4) { --accent: var(--green); }
+  article .meta, article .answer, article li::marker { color: var(--accent); }
+  .cards { display: grid; gap: 1.5rem; }
+  article {
+    padding: clamp(1.2rem, 3vw, 2.4rem);
+    border: 1px solid rgba(146, 188, 223, 0.24);
+    border-radius: 1.25rem;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 9%, var(--surface)), var(--surface) 75%);
+    border-top-color: color-mix(in srgb, var(--accent) 48%, transparent);
+    box-shadow: 0 18px 54px #0004;
+    color: #c6d0da;
+    line-height: 1.65;
+  }
+  .meta, .answer, .hint {
+    font: 0.7rem ui-monospace, SFMono-Regular, Menlo, monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.13em;
+    color: var(--cyan);
+  }
+  .meta {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .meta span { margin-left: auto; color: var(--muted); }
+  h2 {
+    color: var(--text);
+    font-size: clamp(1.45rem, 2.3vw, 2rem);
+    font-weight: 550;
+    line-height: 1.16;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+    margin: 1.5rem 0 1.15rem;
+  }
+  article > :last-child { margin-bottom: 0; }
+  .answer { border-top: 1px solid var(--line); padding-top: 1.5rem; }
+  ul { padding-left: 1.2rem; }
+  li { margin-top: 0.65rem; padding-left: 0.4rem; }
+  li::marker { color: var(--cyan); }
+  ol { padding: 0; list-style: upper-alpha inside; }
+  ol li { border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.55rem 1rem; }
+  .correct { color: var(--green); border-color: currentColor; background: #79d49b0d; }
+  .correct span:first-child { float: right; }
+
+  @media (min-width: 58rem) and (min-height: 42rem) and (prefers-reduced-motion: no-preference) {
+    .ready { height: 355vh; }
+    .ready .scene {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: clip;
+      background: radial-gradient(ellipse at 72% 44%, #24518038, transparent 48%);
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+    .ready .scene::before { content: none; }
+    .ready .landscape {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 48% 94%, #264c70, transparent 40%);
+    }
+    .moon {
+      position: absolute;
+      left: 39%;
+      bottom: 15%;
+      width: min(4.2vw, 5.6vh, 4.5rem);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: url('/images/relearn-moon.webp') center / cover;
+      box-shadow: 0 0 2rem #ffe9bc45, 0 0 6rem #ffefcf38;
+      transform: translate(calc(6.5vw * var(--travel)), calc(-13vh * var(--travel)));
+    }
+    .range, .pines {
+      position: absolute;
+      inset: auto 0 0;
+      background-size: 100% 100%;
+      transform-origin: bottom center;
+    }
+    .range {
+      height: min(21vw, 31vh);
+      background-image: url('/images/relearn-range.webp');
+      mask-image: linear-gradient(transparent, black 18%);
+      transform: translateX(calc(3vw - 6vw * var(--travel)))
+        scaleX(-1) scale(calc(1.08 + 0.15 * var(--travel) - 0.13 * var(--pullback)));
+    }
+    .pines {
+      height: min(25vw, 34vh);
+      background-image: url('/images/relearn-pines.webp');
+      mask-image: linear-gradient(transparent, black 23%);
+      transform: translateY(calc(3vh * var(--travel)))
+        scale(calc(1 + 0.42 * var(--travel) - 0.32 * var(--pullback)));
+    }
+    .ready .intro { display: grid; }
+    .ready .intro p {
+      display: block;
+      grid-area: 1 / 1;
+      opacity: var(--fade);
+      transform: translateY(var(--offset));
+    }
+    .ready .intro p:not(.active) { pointer-events: none; }
+    .ready .cards {
+      perspective: 80rem;
+      transform: scale(calc(1 - var(--stage) * 0.025 - var(--pullback) * 0.085));
+    }
+    .ready main {
+      grid-template-columns: 1fr 1.12fr;
+      gap: min(6vw, 6rem);
+      padding-block: 0 19vh;
+    }
+    .ready nav { display: flex; gap: 0.4rem; margin-top: 2.2rem; }
+    button {
+      flex: 1;
+      color: var(--muted);
+      background: none;
+      border: 0;
+      border-top: 2px solid #293546;
+      padding: 0.85rem 0;
+      text-align: left;
+      font: inherit; font-size: 0.82rem;
+      cursor: pointer;
+    }
+    button:hover, button[aria-current="true"] { color: var(--cyan); border-color: currentColor; }
+    .ready .hint { display: flex; gap: 0.8rem; align-items: center; margin: 1.5rem 0 0; color: var(--muted); }
+    .hint span { color: var(--cyan); font-size: 1.25rem; }
+    .ready article {
+      grid-area: 1 / 1;
+      padding-top: 1.15rem;
+      opacity: var(--opacity, 0);
+      --spread: calc(3.3rem + var(--pullback) * 0.6rem);
+      --depth: calc(var(--behind) * -1 * var(--spread));
+      transform:
+        translate3d(
+          calc(var(--lift) * 8% - var(--behind) * 0.55rem),
+          calc(var(--stage) * var(--spread) * 0.5 + var(--depth) + var(--enter) * 25%),
+          calc(var(--lift) * 4rem - var(--behind) * 1.1rem))
+        rotateX(calc(var(--enter) * 18deg))
+        rotateY(calc(var(--lift) * -12deg))
+        rotateZ(calc(var(--enter) * 7deg - var(--behind) * 0.8deg))
+        scale(calc(1 - var(--enter) * 0.18));
+      box-shadow: 0 1rem 3rem #0006, 0 -0.5rem 1.25rem #0003;
+      pointer-events: none;
+    }
+    .ready article > :not(.meta) { opacity: var(--ink); }
+    .ready article.active { pointer-events: auto; }
+  }
+</style>

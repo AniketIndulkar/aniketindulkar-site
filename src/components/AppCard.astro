@@ -22,7 +22,7 @@ const Wrapper = href ? 'a' : 'div';
 const linkProps = href ? { href, target: '_blank', rel: 'noreferrer' } : {};
 ---
 
-<article class="app-card">
+<article class="app-card" id={name.toLowerCase()}>
   <Wrapper class="app-card__link" {...linkProps}>
     <div class="app-card__aside">
       {
